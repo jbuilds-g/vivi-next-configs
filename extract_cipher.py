@@ -43,11 +43,24 @@ def fetch_text(url: str, timeout: int = 30) -> str:
 
 
 def fetch_player_hash() -> str:
-    api_js = fetch_text(IFRAME_API_URL)
-    match = re.search(r"/s/player/([0-9a-fA-F]{6,16})/", api_js)
-    if not match:
-        raise RuntimeError("Could not find player hash in YouTube iframe_api response.")
-    return match.group(1)
+    sources = (
+        IFRAME_API_URL,
+        "https://www.youtube.com/embed/dQw4w9WgXcQ",
+        "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    )
+    pattern = re.compile(r"\\?/s\\?/player\\?/([0-9a-fA-F]{6,16})\\?/")
+    last_preview = ""
+    for url in sources:
+        try:
+            body = fetch_text(url)
+        except urllib.error.URLError as exc:
+            last_preview = f"{url} -> {exc}"
+            continue
+        match = pattern.search(body)
+        if match:
+            return match.group(1)
+        last_preview = f"{url} -> {body[:200]!r}"
+    raise RuntimeError(f"Could not find player hash. Last response: {last_preview}")
 
 
 def fetch_player_js(player_hash: str) -> str:
