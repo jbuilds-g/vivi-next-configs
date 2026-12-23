@@ -4,8 +4,9 @@ Player configuration endpoint for [Vivi Next](https://github.com/jbuilds-g/vivi-
 
 ## Status
 
-The existing six-hour upstream mirror remains the production source while the independent Node.js pipeline runs in **shadow mode**. The new monitor never writes to the production JSON. Candidate extraction is experimental; a generated candidate is not a validated playback configuration.
+The existing six-hour upstream mirror runs only on `main` and remains the production source while the independent Node.js pipeline runs in **shadow mode**. The new monitor never writes to the production JSON. Candidate extraction is experimental; a generated candidate is not a validated playback configuration.
 
+- Development: [player_configs.json](https://raw.githubusercontent.com/jbuilds-g/vivi-next-configs/development/player_configs.json)
 - Production: [player_configs.json](https://raw.githubusercontent.com/jbuilds-g/vivi-next-configs/main/player_configs.json)
 - Client kill-switch document: [client_config.json](https://raw.githubusercontent.com/jbuilds-g/vivi-next-configs/main/client_config.json) (not yet consumed by the app)
 - Monitoring: [GitHub Actions](https://github.com/jbuilds-g/vivi-next-configs/actions)
@@ -27,7 +28,7 @@ Discovery runs three bounded samples each from iframe, music and TV surfaces. Se
 
 To enable optional sandbox smoke checks, set the repository variable `EVALUATE_CANDIDATES=true` (or the local environment variable, with Docker and the `node:24-bookworm-slim` image available). No credentials are passed to the network-disabled container. This is a V8 smoke test, **not Android WebView parity or live CDN verification**.
 
-The monitor runs every 30 minutes and on relevant pushes. On pull requests only the unit tests run. It uses read-only repository permissions and pins GitHub Actions references. It uploads only metadata reports, never the source player scripts, tokens or media URLs.
+The monitor runs every 30 minutes for both branches (scheduled by the default branch), on relevant pushes to either branch, and on manual dispatch using the selected branch. On pull requests only the unit tests run. It uses read-only repository permissions and pins GitHub Actions references. It uploads only metadata reports, never the source player scripts, tokens or media URLs.
 
 ## Before production cutover
 
@@ -42,16 +43,37 @@ The monitor runs every 30 minutes and on relevant pushes. On pull requests only 
 
 The legacy `extract_cipher.py` is experimental and is not used by any workflow. Do not run it against the production table: it can emit incomplete or incompatible mappings.
 
-## Cloudflare Worker
+## Cloudflare Worker environments
 
-The `worker/` directory contains a strict JSON delivery layer for both endpoints. Deploy from the repository root after authenticating Wrangler:
+The shared root `wrangler.toml` defines two independent Workers. The Worker validates the configured branch; missing or invalid values fail closed rather than defaulting to production. The cache keys and rate limit namespaces are environment-specific. Development uses short cache lifetimes (30 seconds for player configs and 15 seconds for client configs).
+
+Connect the repository twice in Cloudflare Workers & Pages with the following settings:
+
+| Setting | Stable | Development |
+|---|---|---|
+| Worker name | vivi-next-configs | vivi-next-configs-development |
+| Production branch | main | development |
+| Root directory | / (repository root) | / (repository root) |
+| Build command | npm run check && npm test | npm run check && npm test |
+| Deploy command | npm run deploy:production | npm run deploy:development |
+| Build variable | NODE_VERSION=24 | NODE_VERSION=24 |
+| Preview builds | Off | Off |
+
+Wrangler is pinned in the npm lockfile. Install with `npm ci` if the build platform does not install dependencies automatically. To deploy manually from the corresponding checked-out branch:
 
 ```sh
-npm ci --ignore-scripts
-npx wrangler deploy --config worker/wrangler.toml
+npm ci
+npm run check
+npm test
+npm run deploy:production   # main only
+npm run deploy:development  # development only
 ```
 
-Use a custom domain for long-term URL stability. It caches only validated documents, normalizes query strings, performs bounded background revalidation and falls back to a previously valid cached response on origin failure. Cache entries may be evicted, and the in-memory refresh coordination is per isolate; the app should keep its own last-known-good copy. The Worker has not been deployed yet.
+Both Workers serve `/player_configs.json` and `/client_config.json`. Check the response header `X-Config-Branch` to confirm the origin. Their hostnames depend on the Cloudflare account's workers.dev subdomain. Use a custom domain for long-term stability. The Workers have not been deployed yet.
+
+Work on development, test the development Worker, then promote reviewed changes into main. Because the production mirror commits to main separately, merge or rebase the latest main into development before a fast-forward promotion, and never force-push or discard the known-good production configuration.
+
+The existing app continues to use its GitHub Raw production URL until you verify the Workers and explicitly switch the app endpoints. Neither the independent monitor nor the client kill switch publishes unverified configurations.
 
 ## Credits and license
 

@@ -5,13 +5,14 @@ on:
     - cron: '17,47 * * * *'
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, development]
     paths:
       - 'src/**'
       - 'sandbox/**'
       - 'test/**'
       - 'worker/**'
       - 'package*.json'
+      - 'wrangler.toml'
       - 'client_config.json'
       - '.github/workflows/monitor.yml'
   pull_request:
@@ -21,6 +22,7 @@ on:
       - 'test/**'
       - 'worker/**'
       - 'package*.json'
+      - 'wrangler.toml'
       - '.github/workflows/monitor.yml'
 
 permissions:
@@ -44,20 +46,28 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run check
       - run: npm test
+      - run: npm run build:worker
 
   scan:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/development')
     needs: tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ github.event_name == 'schedule' && fromJSON('["main","development"]') || fromJSON('["event"]') }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+          ref: ${{ matrix.target == 'event' && github.sha || matrix.target }}
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - run: npm ci --ignore-scripts
+      - run: npm run check
+      - run: npm test
       - name: Prepare isolated evaluator (optional)
         if: vars.EVALUATE_CANDIDATES == 'true'
         run: docker pull node:24-bookworm-slim
@@ -69,7 +79,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: player-monitor-report
+          name: player-monitor-report-${{ matrix.target == 'event' && github.ref_name || matrix.target }}
           path: output/monitor.json
           if-no-files-found: ignore
           retention-days: 7

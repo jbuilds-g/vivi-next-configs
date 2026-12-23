@@ -1,0 +1,30 @@
+name = "vivi-next-configs"
+main = "worker/index.mjs"
+compatibility_date = "2026-12-23"
+workers_dev = true
+
+[vars]
+CONFIG_BRANCH = "main"
+
+[[ratelimits]]
+name = "ORIGIN_LIMITER"
+namespace_id = "1001"
+
+[ratelimits.simple]
+limit = 10
+period = 60
+
+[env.development]
+name = "vivi-next-configs-development"
+workers_dev = true
+
+[env.development.vars]
+CONFIG_BRANCH = "development"
+
+[[env.development.ratelimits]]
+name = "ORIGIN_LIMITER"
+namespace_id = "1002"
+
+[env.development.ratelimits.simple]
+limit = 10
+period = 60

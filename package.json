@@ -4,14 +4,22 @@
   "private": true,
   "type": "module",
   "license": "GPL-3.0-only",
-  "engines": {"node": ">=24"},
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "test": "node --test",
     "scan": "node src/monitor.mjs",
-    "check": "node src/check.mjs"
+    "check": "node src/check.mjs",
+    "deploy:production": "wrangler deploy --env \"\"",
+    "deploy:development": "wrangler deploy --env development",
+    "build:worker": "wrangler deploy --env \"\" --dry-run --outdir output/worker/main && wrangler deploy --env development --dry-run --outdir output/worker/development"
   },
   "dependencies": {
     "meriyah": "7.4.7",
     "jsonc-parser": "3.3.1"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
   }
 }
