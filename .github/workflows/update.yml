@@ -14,12 +14,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Extract latest player config
-        run: python extract_cipher.py
+      - name: Sync player_configs.json from ZemerTeam/zemer-cipher (GPL-3.0)
+        run: |
+          curl -fsSL \
+            "https://raw.githubusercontent.com/ZemerTeam/zemer-cipher/master/library/src/main/assets/player_configs.json" \
+            -o player_configs.tmp
+          python3 -c "import json; d = json.load(open('player_configs.tmp')); assert d.get('schemaVersion') == 1 and len(d.get('players', {})) > 0"
+          mv player_configs.tmp player_configs.json
 
       - name: Commit and push if changed
         run: |
@@ -30,5 +31,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add player_configs.json
-          git commit -m "chore: update player_configs.json"
+          git commit -m "chore: sync player_configs.json from ZemerTeam/zemer-cipher"
           git push
