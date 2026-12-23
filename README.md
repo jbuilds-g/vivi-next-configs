@@ -1,15 +1,25 @@
 # vivi-next-configs
 
-Automated YouTube player config updater for `vivi-next`.
+Player configuration mirror and endpoint for [VIVIN (`jbuilds-g/vivi-next`)](https://github.com/jbuilds-g/vivi-next).
 
-## Setup
-1. Push these files to your public GitHub repository (`jbuilds-g/vivi-next-configs`).
-2. Go to **Actions → Update player_configs.json → Run workflow** once to populate `player_configs.json`.
-3. The workflow runs automatically every 6 hours and commits updates only when `player_configs.json` changes.
+## What this repo does
 
-## Raw Endpoint
+A GitHub Actions workflow (`.github/workflows/update.yml`) runs every 6 hours to sync and JSON-validate `player_configs.json` from upstream, committing only when the file changes.
+
+### Endpoint
+
+```text
+[https://raw.githubusercontent.com/jbuilds-g/vivi-next-configs/main/player_configs.json](https://raw.githubusercontent.com/jbuilds-g/vivi-next-configs/main/player_configs.json)
 ```
-https://raw.githubusercontent.com/jbuilds-g/vivi-next-configs/main/player_configs.json
-```
 
-Licensed under GPL-3.0.
+## Roadmap
+
+Currently mirrors `player_configs.json` from `ZemerTeam/zemer-cipher`. A fully independent config generator is planned for the future so this repo can run standalone.
+
+## Credits
+
+- [ZemerTeam/zemer-cipher](https://github.com/ZemerTeam/zemer-cipher) (GPL-3.0) — source of the HTTP-206-validated `player_configs.json` mappings synced by this repository.
+
+## License
+
+Licensed under the [GPL-3.0](LICENSE) license.
