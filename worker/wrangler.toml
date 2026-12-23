@@ -1,0 +1,11 @@
+name = "vivi-next-configs"
+main = "index.mjs"
+compatibility_date = "2026-12-23"
+
+[[ratelimits]]
+name = "ORIGIN_LIMITER"
+namespace_id = "1001"
+
+[ratelimits.simple]
+limit = 10
+period = 60

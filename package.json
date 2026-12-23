@@ -1,0 +1,17 @@
+{
+  "name": "vivi-next-configs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-only",
+  "engines": {"node": ">=24"},
+  "scripts": {
+    "test": "node --test",
+    "scan": "node src/monitor.mjs",
+    "check": "node src/check.mjs"
+  },
+  "dependencies": {
+    "meriyah": "7.4.7",
+    "jsonc-parser": "3.3.1"
+  }
+}
