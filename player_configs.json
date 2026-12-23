@@ -3,5 +3,13 @@
   "disabledClients": [
     "WEB_CREATOR"
   ],
-  "players": {}
+  "players": {
+    "e03ac44d": {
+      "sig": "",
+      "nClass": "",
+      "sts": 20802,
+      "aliases": []
+    }
+  },
+  "updatedAt": "2026-12-23T02:50:23Z"
 }
