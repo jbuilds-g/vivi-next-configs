@@ -39,7 +39,8 @@ The monitor runs every 30 minutes for both branches (scheduled by the default br
 - [ ] Pin evaluator image to a reviewed digest and verify container lifecycle limits before unattended use.
 - [ ] Add a separate write-capable publication workflow after the above gates; use `appendPlayers` and a fresh branch SHA to prevent collisions, deletion and stale writes.
 - [ ] Disable the mirror only after successful independent rotations; otherwise the mirror can overwrite independently generated additions.
-- [ ] Deploy the Worker and integrate the new endpoint/client config in Vivi's development branch.
+- [x] Deploy the `main` and `development` Cloudflare Workers and switch `PlayerConfigStore.kt` to use them (`BuildConfig.DEBUG` routes to `development`).
+- [ ] Integrate `client_config.json` in Vivi Next.
 
 ## Cloudflare Worker environments
 
@@ -47,15 +48,15 @@ The shared root `wrangler.toml` defines two independent Workers. The Worker vali
 
 Connect the repository twice in Cloudflare Workers & Pages with the following settings:
 
-| Setting | Stable | Development |
-|---|---|---|
-| Worker name | vivi-next-configs | vivi-next-configs-development |
-| Production branch | main | development |
-| Root directory | / (repository root) | / (repository root) |
-| Build command | npm run check && npm test | npm run check && npm test |
-| Deploy command | npm run deploy:production | npm run deploy:development |
-| Build variable | NODE_VERSION=24 | NODE_VERSION=24 |
-| Preview builds | Off | Off |
+| Setting           | Stable                    | Development                   |
+| ----------------- | ------------------------- | ----------------------------- |
+| Worker name       | vivi-next-configs         | vivi-next-configs-development |
+| Production branch | main                      | development                   |
+| Root directory    | / (repository root)       | / (repository root)           |
+| Build command     | npm run check && npm test | npm run check && npm test     |
+| Deploy command    | npm run deploy:production | npm run deploy:development    |
+| Build variable    | NODE_VERSION=24           | NODE_VERSION=24               |
+| Preview builds    | Off                       | Off                           |
 
 Wrangler is pinned in the npm lockfile. Install with `npm ci` if the build platform does not install dependencies automatically. To deploy manually from the corresponding checked-out branch:
 
@@ -67,11 +68,16 @@ npm run deploy:production   # main only
 npm run deploy:development  # development only
 ```
 
-Both Workers serve `/player_configs.json` and `/client_config.json`. Check the response header `X-Config-Branch` to confirm the origin. Their hostnames depend on the Cloudflare account's workers.dev subdomain. Use a custom domain for long-term stability. The Workers have not been deployed yet.
+Both Workers serve `/player_configs.json` and `/client_config.json`:
+
+- Production: `https://vivi-next-configs.jbuilds.workers.dev`
+- Development: `https://vivi-next-configs-development.jbuilds.workers.dev`
+
+Check the response header `X-Config-Branch` to confirm the origin. Consider a custom domain for long-term stability.
 
 Work on development, test the development Worker, then promote reviewed changes into main. Because the production mirror commits to main separately, merge or rebase the latest main into development before a fast-forward promotion, and never force-push or discard the known-good production configuration.
 
-The existing app continues to use its GitHub Raw production URL until you verify the Workers and explicitly switch the app endpoints. Neither the independent monitor nor the client kill switch publishes unverified configurations.
+Vivi Next now routes `PlayerConfigStore.kt` through these Workers (`development` for debug builds, `main` for release builds). Neither the independent monitor nor the client kill switch publishes unverified configurations.
 
 ## Credits and license
 
