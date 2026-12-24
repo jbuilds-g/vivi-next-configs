@@ -11,6 +11,7 @@
     "test": "node --test",
     "scan": "node src/monitor.mjs",
     "check": "node src/check.mjs",
+    "format": "node scripts/format.mjs",
     "deploy:production": "wrangler deploy --env \"\"",
     "deploy:development": "wrangler deploy --env development",
     "build:worker": "wrangler deploy --env \"\" --dry-run --outdir output/worker/main && wrangler deploy --env development --dry-run --outdir output/worker/development"

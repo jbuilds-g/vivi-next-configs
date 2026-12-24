@@ -2,28 +2,28 @@ name: Independent player monitor (shadow)
 
 on:
   schedule:
-    - cron: '17,47 * * * *'
+    - cron: "17,47 * * * *"
   workflow_dispatch:
   push:
     branches: [main, development]
     paths:
-      - 'src/**'
-      - 'sandbox/**'
-      - 'test/**'
-      - 'worker/**'
-      - 'package*.json'
-      - 'wrangler.toml'
-      - 'client_config.json'
-      - '.github/workflows/monitor.yml'
+      - "src/**"
+      - "sandbox/**"
+      - "test/**"
+      - "worker/**"
+      - "package*.json"
+      - "wrangler.toml"
+      - "client_config.json"
+      - ".github/workflows/monitor.yml"
   pull_request:
     paths:
-      - 'src/**'
-      - 'sandbox/**'
-      - 'test/**'
-      - 'worker/**'
-      - 'package*.json'
-      - 'wrangler.toml'
-      - '.github/workflows/monitor.yml'
+      - "src/**"
+      - "sandbox/**"
+      - "test/**"
+      - "worker/**"
+      - "package*.json"
+      - "wrangler.toml"
+      - ".github/workflows/monitor.yml"
 
 permissions:
   contents: read
@@ -42,7 +42,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
-          node-version: '24'
+          node-version: "24"
       - run: npm ci --ignore-scripts
       - run: npm run check
       - run: npm test
@@ -64,7 +64,7 @@ jobs:
           ref: ${{ matrix.target == 'event' && github.sha || matrix.target }}
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
-          node-version: '24'
+          node-version: "24"
       - run: npm ci --ignore-scripts
       - run: npm run check
       - run: npm test
