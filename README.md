@@ -41,8 +41,6 @@ The monitor runs every 30 minutes for both branches (scheduled by the default br
 - [ ] Disable the mirror only after successful independent rotations; otherwise the mirror can overwrite independently generated additions.
 - [ ] Deploy the Worker and integrate the new endpoint/client config in Vivi's development branch.
 
-The legacy `extract_cipher.py` is experimental and is not used by any workflow. Do not run it against the production table: it can emit incomplete or incompatible mappings.
-
 ## Cloudflare Worker environments
 
 The shared root `wrangler.toml` defines two independent Workers. The Worker validates the configured branch; missing or invalid values fail closed rather than defaulting to production. The cache keys and rate limit namespaces are environment-specific. Development uses short cache lifetimes (30 seconds for player configs and 15 seconds for client configs).
