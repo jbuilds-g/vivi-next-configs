@@ -22,7 +22,23 @@ jobs:
           curl -fsSL \
             "https://raw.githubusercontent.com/ZemerTeam/zemer-cipher/master/library/src/main/assets/player_configs.json" \
             -o player_configs.tmp
-          python3 -c "import json; d = json.load(open('player_configs.tmp')); assert d.get('schemaVersion') == 1 and len(d.get('players', {})) > 0"
+          python3 - << 'EOF'
+          import json, os, sys
+          with open("player_configs.tmp", encoding="utf-8") as f:
+              new_data = json.load(f)
+          if not isinstance(new_data, dict) or new_data.get("schemaVersion") != 1:
+              sys.exit("Invalid schemaVersion")
+          new_players = new_data.get("players")
+          if not isinstance(new_players, dict) or len(new_players) == 0:
+              sys.exit("Missing or empty players map")
+          if os.path.exists("player_configs.json"):
+              with open("player_configs.json", encoding="utf-8") as f:
+                  old_players = json.load(f).get("players", {})
+              min_allowed = max(1, int(len(old_players) * 0.9))
+              if len(new_players) < min_allowed:
+                  sys.exit(f"Refusing truncated update: {len(new_players)} < {min_allowed} (current: {len(old_players)})")
+          print(f"Validated player_configs.json: {len(new_players)} players")
+          EOF
           mv player_configs.tmp player_configs.json
 
       - name: Commit and push if changed
