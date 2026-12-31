@@ -136,8 +136,63 @@ export function validateClients(root) {
   return root;
 }
 
+const MMDD = /^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/;
+const HEX_COLOR = /^#[0-9A-Fa-f]{6}$/;
+const SEASONAL_PRESETS = new Set(["FIREWORKS", "CONFETTI", "SNOW", "SPARKLES"]);
+
+export function validateSeasonal(root) {
+  if (
+    !object(root) ||
+    !exact(root, ["schemaVersion", "events"]) ||
+    root.schemaVersion !== 1 ||
+    !Array.isArray(root.events) ||
+    root.events.length > 32
+  )
+    throw Error("Invalid seasonal config");
+  const seen = new Set();
+  for (const event of root.events) {
+    if (
+      !object(event) ||
+      !exact(event, [
+        "id",
+        "preset",
+        "start",
+        "end",
+        "colors",
+        "intensity",
+        "enabled",
+      ]) ||
+      typeof event.id !== "string" ||
+      !/^[a-z0-9_-]{1,40}$/.test(event.id) ||
+      seen.has(event.id) ||
+      typeof event.preset !== "string" ||
+      !SEASONAL_PRESETS.has(event.preset) ||
+      typeof event.start !== "string" ||
+      !MMDD.test(event.start) ||
+      typeof event.end !== "string" ||
+      !MMDD.test(event.end) ||
+      (event.colors !== undefined &&
+        (!Array.isArray(event.colors) ||
+          event.colors.length > 8 ||
+          event.colors.some(
+            (c) => typeof c !== "string" || !HEX_COLOR.test(c),
+          ))) ||
+      (event.intensity !== undefined &&
+        (typeof event.intensity !== "number" ||
+          !Number.isFinite(event.intensity) ||
+          event.intensity < 0 ||
+          event.intensity > 1)) ||
+      (event.enabled !== undefined && typeof event.enabled !== "boolean")
+    )
+      throw Error("Invalid seasonal event");
+    seen.add(event.id);
+  }
+  return root;
+}
+
 export function validateDocument(path, root) {
   if (path === "/player_configs.json") return validatePlayers(root);
   if (path === "/client_config.json") return validateClients(root);
+  if (path === "/seasonal_config.json") return validateSeasonal(root);
   throw Error("Unknown document");
 }

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "new_year",
+      "preset": "FIREWORKS",
+      "start": "12-31",
+      "end": "01-01",
+      "colors": [
+        "#FFD700",
+        "#FFFFFF",
+        "#FF6B6B",
+        "#70E1FF"
+      ],
+      "intensity": 0.75,
+      "enabled": true
+    }
+  ]
+}

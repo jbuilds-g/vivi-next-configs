@@ -9,10 +9,12 @@ const branches = new Set(["main", "development"]);
 const policies = {
   "/player_configs.json": { fresh: 300, swr: 600, retain: 86400 },
   "/client_config.json": { fresh: 60, swr: 60, retain: 900 },
+  "/seasonal_config.json": { fresh: 300, swr: 600, retain: 86400 },
 };
 const developmentPolicies = {
   "/player_configs.json": { fresh: 30, swr: 30, retain: 300 },
   "/client_config.json": { fresh: 15, swr: 15, retain: 300 },
+  "/seasonal_config.json": { fresh: 15, swr: 15, retain: 300 },
 };
 
 async function readBounded(response) {
