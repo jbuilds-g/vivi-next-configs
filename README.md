@@ -8,7 +8,7 @@ The existing six-hour upstream mirror runs only on `main` and remains the produc
 
 - Development: [player_configs.json](https://raw.githubusercontent.com/jbuilds-g/vivi-next-configs/development/player_configs.json)
 - Production: [player_configs.json](https://raw.githubusercontent.com/jbuilds-g/vivi-next-configs/main/player_configs.json)
-- Client kill-switch document: [client_config.json](https://raw.githubusercontent.com/jbuilds-g/vivi-next-configs/main/client_config.json) (not yet consumed by the app)
+- Client kill-switch document: [client_config.json](https://raw.githubusercontent.com/jbuilds-g/vivi-next-configs/main/client_config.json)
 - Monitoring: [GitHub Actions](https://github.com/jbuilds-g/vivi-next-configs/actions)
 
 ## Local development
